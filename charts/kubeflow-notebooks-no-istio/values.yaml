@@ -36,7 +36,7 @@ notebookController:
 # -- The notebook-route-controller from this repository.
 routeController:
   image:
-    repository: ghcr.io/dkhachyan/notebook-route-controller
+    repository: ghcr.io/kaasops/notebook-route-controller
     # Defaults to .Chart.AppVersion.
     tag: ""
     pullPolicy: IfNotPresent

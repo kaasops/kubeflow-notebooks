@@ -1,4 +1,4 @@
-# jupyter-notebooks
+# kubeflow-notebooks
 
 Kubeflow Notebooks without Istio. The upstream notebook-controller and Jupyter
 web app run unmodified; notebooks are exposed through
@@ -56,7 +56,7 @@ kubectl -n kubeflow create secret generic kubeflow-notebooks-oidc \
   --from-literal=client-secret='<secret>'
 
 helm upgrade --install kubeflow-notebooks \
-  oci://ghcr.io/dkhachyan/charts/kubeflow-notebooks-no-istio --version 0.2.0 \
+  oci://ghcr.io/kaasops/charts/kubeflow-notebooks-no-istio --version 0.2.1 \
   -n kubeflow -f my-values.yaml
 ```
 

@@ -200,9 +200,9 @@ helm upgrade --install kubeflow-notebooks charts/kubeflow-notebooks-no-istio \
 ```
 
 By default the chart pulls the route controller from
-`ghcr.io/dkhachyan/notebook-route-controller` at the chart's `appVersion` —
+`ghcr.io/kaasops/notebook-route-controller` at the chart's `appVersion` —
 published by the GitHub Actions release workflow (a `v*` tag builds and pushes
-the image and the OCI chart to `ghcr.io/dkhachyan/charts`). For a local build
+the image and the OCI chart to `ghcr.io/kaasops/charts`). For a local build
 (`make -C controller docker-buildx IMG=...`) set `routeController.image`.
 
 Example values:
