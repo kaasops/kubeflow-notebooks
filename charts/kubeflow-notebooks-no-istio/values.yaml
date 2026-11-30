@@ -238,7 +238,42 @@ jupyterWebApp:
   # {serviceAccount}) and structure: the form fills containers[0] (image,
   # resources, env, volumeMounts), volumes and tolerations on top of it. Check
   # it against upstream on every web app upgrade. Applies to new notebooks only.
+  # The web app fills the placeholders with str.format: do not add any other
+  # curly braces.
   notebookTemplate: ""
+  # Example: run every new notebook as root. The upstream v1.11.1 template plus
+  # a container securityContext; the notebook images start Jupyter with
+  # --allow-root. Set it on the container, not the pod, so that the
+  # notebook-controller still adds fsGroup: 100.
+  # notebookTemplate: |
+  #   apiVersion: kubeflow.org/v1beta1
+  #   kind: Notebook
+  #   metadata:
+  #     name: {name}
+  #     namespace: "{namespace}"
+  #     labels:
+  #       app: {name}
+  #     annotations:
+  #       notebooks.kubeflow.org/server-type: ""
+  #       notebooks.kubeflow.org/creator: "{creator}"
+  #   spec:
+  #     template:
+  #       spec:
+  #         serviceAccountName: {serviceAccount}
+  #         containers:
+  #           - name: {name}
+  #             image: ""
+  #             securityContext:
+  #               runAsUser: 0
+  #               runAsGroup: 0
+  #             volumeMounts: []
+  #             env: []
+  #             resources:
+  #               requests:
+  #                 cpu: "0.1"
+  #                 memory: "0.1Gi"
+  #         volumes: []
+  #         tolerations: []
   # Redirect "/" to the web app.
   redirectRoot: true
   # Filter the namespace list shown in the web app UI: an HTTP endpoint of the
