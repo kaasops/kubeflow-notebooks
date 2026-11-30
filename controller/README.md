@@ -59,6 +59,14 @@ upstream backend, e.g.
 
 The server runs on every replica (no leader election) alongside the manager.
 
+The same server also serves `/dashboard_lib.bundle.js`: without a central
+dashboard the web app opens the hard-coded `kubeflow-user` namespace. The
+bundled stand-in script (`internal/nsapi/dashboard_lib.bundle.js`) loads the
+namespaces API itself, persists the choice in `localStorage` and renders a
+namespace selector, because in "connected" mode the web app hides its own. The
+script is static, so no user header is required; gateway policy on the route
+still restricts who reaches it.
+
 ### Reconcile triggers
 
 * Notebook create, spec (generation) change or annotation change

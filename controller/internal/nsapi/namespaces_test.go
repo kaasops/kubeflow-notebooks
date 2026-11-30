@@ -167,6 +167,54 @@ func namespaces(t *testing.T, m map[string]any) []string {
 	return out
 }
 
+func TestDashboardLib(t *testing.T) {
+	h := newHandler(t, &countingReviewer{})
+	req := httptest.NewRequest(http.MethodGet, "/dashboard_lib.bundle.js", nil)
+	rec := httptest.NewRecorder()
+	h.ServeHTTP(rec, req)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("status = %d", rec.Code)
+	}
+	if ct := rec.Header().Get("Content-Type"); ct != "application/javascript; charset=utf-8" {
+		t.Fatalf("content-type = %q", ct)
+	}
+	if cc := rec.Header().Get("Cache-Control"); cc != "no-cache" {
+		t.Fatalf("cache-control = %q", cc)
+	}
+	if !strings.Contains(rec.Body.String(), "CentralDashboardEventHandler") {
+		t.Fatal("body is not the dashboard library")
+	}
+	// The script is static and needs no user header.
+	req = httptest.NewRequest(http.MethodGet, "/webapp/dashboard_lib.bundle.js", nil)
+	rec = httptest.NewRecorder()
+	h.ServeHTTP(rec, req)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("no-user-header status = %d", rec.Code)
+	}
+	// Any other method is rejected.
+	req = httptest.NewRequest(http.MethodPost, "/dashboard_lib.bundle.js", nil)
+	rec = httptest.NewRecorder()
+	h.ServeHTTP(rec, req)
+	if rec.Code != http.StatusMethodNotAllowed {
+		t.Fatalf("POST status = %d", rec.Code)
+	}
+	// The namespaces API is untouched.
+	req = httptest.NewRequest(http.MethodGet, "/jupyter/api/namespaces", nil)
+	req.Header.Set(h.UserHeader, "alice@example.com")
+	rec = httptest.NewRecorder()
+	h.ServeHTTP(rec, req)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("namespaces API status = %d", rec.Code)
+	}
+	req = httptest.NewRequest(http.MethodGet, "/api/namespaces", nil)
+	req.Header.Set(h.UserHeader, "alice@example.com")
+	rec = httptest.NewRecorder()
+	h.ServeHTTP(rec, req)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("namespaces API status = %d", rec.Code)
+	}
+}
+
 func TestCacheAvoidsRepeatedReviews(t *testing.T) {
 	reviewer := &countingReviewer{allowed: map[string]bool{"team-a": true}}
 	h := newHandler(t, reviewer, namespace("team-a", corev1.NamespaceActive))

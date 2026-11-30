@@ -15,6 +15,7 @@ import (
 	"fmt"
 	"net/http"
 	"sort"
+	"strings"
 	"sync"
 	"time"
 
@@ -61,8 +62,13 @@ type errorResponse struct {
 	User    string `json:"user"`
 }
 
-// ServeHTTP implements http.Handler.
+// ServeHTTP implements http.Handler. Requests for the dashboard library
+// suffix are served statically; everything else is the namespaces API.
 func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	if strings.HasSuffix(r.URL.Path, DashboardLibPath) {
+		DashboardLib{}.ServeHTTP(w, r)
+		return
+	}
 	user := r.Header.Get(h.UserHeader)
 	if r.Method != http.MethodGet {
 		h.fail(w, user, http.StatusMethodNotAllowed, "method not allowed")

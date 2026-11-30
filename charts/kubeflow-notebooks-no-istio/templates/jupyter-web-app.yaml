@@ -212,8 +212,13 @@ spec:
     # a rule of THIS route so that the SecurityPolicy above (ext_authz + jwt
     # setting the trusted auth.userIdHeader) applies to it. The dropdown requests
     # the absolute /api/namespaces (served by the central dashboard in Kubeflow);
-    # the prefixed path is the web app's own endpoint.
+    # the prefixed path is the web app's own endpoint. /dashboard_lib.bundle.js
+    # replaces the dashboard library the web app loads: it picks an accessible
+    # namespace instead of the hard-coded "kubeflow-user".
     - matches:
+        - path:
+            type: Exact
+            value: /dashboard_lib.bundle.js
         - path:
             type: Exact
             value: /api/namespaces

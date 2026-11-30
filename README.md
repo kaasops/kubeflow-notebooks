@@ -56,7 +56,7 @@ kubectl -n kubeflow create secret generic kubeflow-notebooks-oidc \
   --from-literal=client-secret='<secret>'
 
 helm upgrade --install kubeflow-notebooks \
-  oci://ghcr.io/kaasops/charts/kubeflow-notebooks-no-istio --version 0.2.1 \
+  oci://ghcr.io/kaasops/charts/kubeflow-notebooks-no-istio --version 0.2.2 \
   -n kubeflow -f my-values.yaml
 ```
 
@@ -88,9 +88,9 @@ The RBAC user name must equal the value of `auth.jwt.userClaim` in the ID token
 
 - The upstream web app authorizes API calls for the **user only**: rights that
   come only from groups work at the gateway but not in the web app UI.
-- Without the Kubeflow central dashboard the web app first opens the
-  `kubeflow-user` namespace, so a 403 for it can appear once; pick a namespace in
-  the selector.
+- There is no Kubeflow central dashboard: the controller serves a stand-in for
+  its `/dashboard_lib.bundle.js` that picks an accessible namespace and renders
+  the namespace picker (top right corner of the web app).
 - Notebook ports are protected in-cluster only by NetworkPolicy. Without a CNI
   that enforces it, pods can reach notebook servers directly, bypassing the
   gateway.

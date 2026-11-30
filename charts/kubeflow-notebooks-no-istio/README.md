@@ -153,6 +153,14 @@ only the namespaces where that user may list notebooks. Like the web app
 itself, it authorizes on the user only — group memberships are not evaluated.
 Set it to `false` for the upstream behaviour.
 
+The same rule routes `/dashboard_lib.bundle.js` to the controller. The web app
+loads that file from the Kubeflow central dashboard; without a dashboard it
+would open the hard-coded `kubeflow-user` namespace and fail with a 403. The
+controller serves a small stand-in instead: it selects the last chosen (kept in
+the browser's `localStorage`) or the first accessible namespace from
+`/api/namespaces`, and renders a namespace picker in the top right corner,
+because the web app hides its own picker while "connected" to a dashboard.
+
 #### Identity mapping requirements
 
 * The user claim value (default `email`) must equal the RBAC `User` subject
