@@ -29,18 +29,18 @@
   // Centered in the web app's title bar, styled after its Material components.
   var CSS =
     '.kfnb-ns{position:fixed;top:4px;left:50%;transform:translateX(-50%);z-index:1000;' +
-    'display:flex;align-items:center;gap:12px;padding:2px 2px 2px 14px;background:#fff;' +
-    'border:1px solid rgba(0,0,0,.12);border-radius:20px;box-shadow:0 1px 3px rgba(0,0,0,.12);' +
+    'display:flex;align-items:center;gap:12px;padding:3px 3px 3px 12px;background:#fff;' +
+    'border:1px solid rgba(0,0,0,.12);border-radius:4px;' +
     'font:500 14px/20px Roboto,"Helvetica Neue",sans-serif;color:rgba(0,0,0,.6)}' +
     '.kfnb-ns-select{appearance:none;-webkit-appearance:none;min-width:200px;margin:0;' +
     'padding:4px 34px 4px 12px;font:400 14px/20px Roboto,"Helvetica Neue",sans-serif;' +
     'color:rgba(0,0,0,.87);background-color:#fff;border:1px solid rgba(0,0,0,.24);' +
-    'border-radius:16px;cursor:pointer;outline:none;transition:border-color .15s,box-shadow .15s;' +
+    'border-radius:4px;cursor:pointer;outline:none;transition:border-color .15s,box-shadow .15s;' +
     'background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 ' +
     'width=%2710%27 height=%276%27%3E%3Cpath d=%27M0 0l5 6 5-6z%27 fill=%27%23757575%27/%3E%3C/svg%3E");' +
     'background-repeat:no-repeat;background-position:right 14px center}' +
     '.kfnb-ns-select:hover{border-color:rgba(0,0,0,.6)}' +
-    '.kfnb-ns-select:focus{border-color:#1976d2;box-shadow:0 0 0 3px rgba(25,118,210,.2)}' +
+    '.kfnb-ns-select:focus{border-color:#1976d2;box-shadow:0 0 0 1px #1976d2}' +
     '.kfnb-ns-message{padding-right:12px;color:rgba(0,0,0,.6)}';
 
   function container() {
