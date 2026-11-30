@@ -252,6 +252,7 @@ Kubeflow install, deployKF, ...).
 | `networkPolicy.enabled` / `gatewayPeers` | `true` / Envoy pods in `envoy-gateway-system` | Per-notebook NetworkPolicy |
 | `notebookController.culling.*` | disabled | Upstream idle culling |
 | `jupyterWebApp.enabled` / `prefix` / `spawnerUIConfig` | `true` / `/jupyter` / image default | Upstream notebook UI |
+| `jupyterWebApp.notebookTemplate` | image default | Replaces the web app's `notebook_template.yaml` (base of every new Notebook), e.g. to add a `securityContext` or pod annotations |
 | `jupyterWebApp.namespaceFilter.enabled` | `true` | Namespace dropdown shows only namespaces where the user may list notebooks (needs the route controller endpoint) |
 | `envoy-gateway.enabled` | `false` | Install Envoy Gateway as a dependency |
 

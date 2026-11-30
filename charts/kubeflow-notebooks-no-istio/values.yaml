@@ -232,6 +232,13 @@ jupyterWebApp:
   # Contents of spawner_ui_config.yaml (the object with the top-level
   # "spawnerFormDefaults" key). Empty uses the default shipped in the image.
   spawnerUIConfig: {}
+  # Replacement for the web app's notebook_template.yaml, the base of every
+  # Notebook it creates (string, YAML). Empty uses the template shipped in the
+  # image. Keep the upstream placeholders ({name}, {namespace}, {creator},
+  # {serviceAccount}) and structure: the form fills containers[0] (image,
+  # resources, env, volumeMounts), volumes and tolerations on top of it. Check
+  # it against upstream on every web app upgrade. Applies to new notebooks only.
+  notebookTemplate: ""
   # Redirect "/" to the web app.
   redirectRoot: true
   # Filter the namespace list shown in the web app UI: an HTTP endpoint of the

@@ -102,6 +102,20 @@ data:
   spawner_ui_config.yaml: |
     {{- toYaml $jwa.spawnerUIConfig | nindent 4 }}
 {{- end }}
+{{- if $jwa.notebookTemplate }}
+---
+# Replaces the web app's built-in notebook_template.yaml (the base of every
+# Notebook it creates); mounted over the file in the image.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ $name }}-notebook-template
+  namespace: {{ .Release.Namespace }}
+  labels: {{- include "kni.componentLabels" $ctx | nindent 4 }}
+data:
+  notebook_template.yaml: |
+    {{- $jwa.notebookTemplate | nindent 4 }}
+{{- end }}
 ---
 apiVersion: v1
 kind: Service
@@ -131,9 +145,14 @@ spec:
   template:
     metadata:
       labels: {{- include "kni.componentLabels" $ctx | nindent 8 }}
-      {{- if $jwa.spawnerUIConfig }}
+      {{- if or $jwa.spawnerUIConfig $jwa.notebookTemplate }}
       annotations:
-        checksum/config: {{ toYaml $jwa.spawnerUIConfig | sha256sum }}
+        {{- with $jwa.spawnerUIConfig }}
+        checksum/config: {{ toYaml . | sha256sum }}
+        {{- end }}
+        {{- with $jwa.notebookTemplate }}
+        checksum/notebook-template: {{ . | sha256sum }}
+        {{- end }}
       {{- end }}
     spec:
       serviceAccountName: {{ $name }}
@@ -164,10 +183,18 @@ spec:
               value: {{ $jwa.secureCookies | quote }}
             - name: METRICS
               value: "1"
-          {{- if $jwa.spawnerUIConfig }}
+          {{- if or $jwa.spawnerUIConfig $jwa.notebookTemplate }}
           volumeMounts:
+            {{- if $jwa.spawnerUIConfig }}
             - name: config
               mountPath: /etc/config
+            {{- end }}
+            {{- if $jwa.notebookTemplate }}
+            - name: notebook-template
+              mountPath: /src/apps/common/yaml/notebook_template.yaml
+              subPath: notebook_template.yaml
+              readOnly: true
+            {{- end }}
           {{- end }}
           securityContext:
             allowPrivilegeEscalation: false
@@ -177,11 +204,18 @@ spec:
           {{- with $jwa.resources }}
           resources: {{- toYaml . | nindent 12 }}
           {{- end }}
-      {{- if $jwa.spawnerUIConfig }}
+      {{- if or $jwa.spawnerUIConfig $jwa.notebookTemplate }}
       volumes:
+        {{- if $jwa.spawnerUIConfig }}
         - name: config
           configMap:
             name: {{ $name }}-config
+        {{- end }}
+        {{- if $jwa.notebookTemplate }}
+        - name: notebook-template
+          configMap:
+            name: {{ $name }}-notebook-template
+        {{- end }}
       {{- end }}
       {{- with $jwa.nodeSelector }}
       nodeSelector: {{- toYaml . | nindent 8 }}
