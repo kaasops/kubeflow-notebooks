@@ -195,6 +195,7 @@ spec:
             - {{ printf "--user-prefix=%s" $rc.userPrefix | quote }}
             - {{ printf "--group-prefix=%s" $rc.groupPrefix | quote }}
             - {{ printf "--ignored-subject-prefixes=%s" (join "," $rc.ignoredSubjectPrefixes) | quote }}
+            - "--cluster-role-bindings={{ $rc.clusterRoleBindings }}"
             - "--access-verb={{ $rc.accessVerb }}"
             - "--remove-request-headers=authorization"
             - "--resync-period={{ $rc.resyncPeriod }}"

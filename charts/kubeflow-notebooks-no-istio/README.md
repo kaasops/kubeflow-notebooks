@@ -112,9 +112,13 @@ Kubernetes decides who may open a notebook. No separate authorization service
 is involved:
 
 1. The controller collects candidate subjects: `User` and `Group` subjects of
-   RoleBindings in the notebook namespace and of all ClusterRoleBindings. It
-   skips names starting with `routeController.ignoredSubjectPrefixes`
-   (`system:`) and names without `userPrefix`/`groupPrefix`.
+   the RoleBindings in the notebook namespace (bound to Roles or ClusterRoles).
+   ClusterRoleBindings are ignored unless
+   `routeController.clusterRoleBindings=true`, so cluster-wide groups such as
+   cluster admins or cluster readers do not end up in every notebook's
+   allow-list. It skips names starting with
+   `routeController.ignoredSubjectPrefixes` (`system:`) and names without
+   `userPrefix`/`groupPrefix`.
 2. For every candidate it creates a **SubjectAccessReview** for
    `<accessVerb> notebooks.kubeflow.org/<name>` in the namespace (default
    `get`). The API server answers it with RBAC or any other configured

@@ -89,15 +89,17 @@ func newResolver(r Reviewer) *Resolver {
 func TestResolveChecksOnlyMappableSubjects(t *testing.T) {
 	rev := &fakeReviewer{allowed: map[string]bool{
 		"user:oidc:alice@example.com": true,
-		"group:oidc:platform-admins":  true,
 		// bob is bound but RBAC denies access to this notebook (e.g. resourceNames).
+		// platform-admins is only bound cluster-wide and is not a candidate.
 	}}
 	p, err := newResolver(rev).Resolve(context.Background(), "alice", "lab")
 	if err != nil {
 		t.Fatal(err)
 	}
 
-	want := Principals{Users: []string{"alice@example.com"}, Groups: []string{"platform-admins"}}
+	// The ClusterRoleBinding is not consulted by default, so cluster-wide
+	// groups stay out of the allow-list.
+	want := Principals{Users: []string{"alice@example.com"}}
 	if !reflect.DeepEqual(p, want) {
 		t.Fatalf("principals = %+v, want %+v", p, want)
 	}
@@ -105,7 +107,6 @@ func TestResolveChecksOnlyMappableSubjects(t *testing.T) {
 		"user:oidc:alice@example.com",
 		"user:oidc:bob@example.com",
 		"group:oidc:ml-team",
-		"group:oidc:platform-admins",
 	}
 	if !reflect.DeepEqual(rev.seen, wantSeen) {
 		t.Fatalf("reviewed %v, want %v (carol is bound in another namespace, system:/unprefixed/SA subjects are skipped)", rev.seen, wantSeen)
@@ -117,6 +118,25 @@ func TestResolveChecksOnlyMappableSubjects(t *testing.T) {
 		if a != wantAttrs {
 			t.Fatalf("attrs = %+v, want %+v", a, wantAttrs)
 		}
+	}
+}
+
+func TestResolveWithClusterRoleBindings(t *testing.T) {
+	rev := &fakeReviewer{allowed: map[string]bool{
+		"group:oidc:platform-admins": true,
+	}}
+	r := newResolver(rev)
+	r.IncludeClusterRoleBindings = true
+	p, err := r.Resolve(context.Background(), "alice", "lab")
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := Principals{Groups: []string{"platform-admins"}}
+	if !reflect.DeepEqual(p, want) {
+		t.Fatalf("principals = %+v, want %+v", p, want)
+	}
+	if got := rev.seen[len(rev.seen)-1]; got != "group:oidc:platform-admins" {
+		t.Fatalf("last review = %s", got)
 	}
 }
 

@@ -94,6 +94,9 @@ func TestMain(m *testing.M) {
 	// for TestChartManifestsAreValid.
 	cfg.ExtAuthServiceName = "oauth2-proxy"
 	cfg.ExtAuthServiceNamespace = "auth"
+	// The reconciler covers the opt-in behaviour of ClusterRoleBinding
+	// candidates; the off-by-default behaviour has its own test.
+	cfg.ClusterRoleBindings = true
 	peers, err := cfg.Peers()
 	if err != nil {
 		panic(err)
@@ -101,11 +104,12 @@ func TestMain(m *testing.M) {
 	reconciler := &controller.NotebookReconciler{
 		Client: mgr.GetClient(),
 		Resolver: &access.Resolver{
-			Reader:                 mgr.GetClient(),
-			Reviewer:               access.SubjectAccessReviewer{Client: mgr.GetClient()},
-			Verb:                   cfg.AccessVerb,
-			GroupsEnabled:          true,
-			IgnoredSubjectPrefixes: cfg.IgnoredSubjectPrefixes,
+			Reader:                     mgr.GetClient(),
+			Reviewer:                   access.SubjectAccessReviewer{Client: mgr.GetClient()},
+			Verb:                       cfg.AccessVerb,
+			GroupsEnabled:              true,
+			IgnoredSubjectPrefixes:     cfg.IgnoredSubjectPrefixes,
+			IncludeClusterRoleBindings: cfg.ClusterRoleBindings,
 		},
 		Recorder: mgr.GetEventRecorder(routes.ManagerName),
 		Config:   cfg,
@@ -380,6 +384,51 @@ func TestDoesNotTakeOverForeignReferenceGrant(t *testing.T) {
 // TestNamespacesAPI checks the Jupyter web app namespaces endpoint against
 // real SubjectAccessReviews: only namespaces where the user may list
 // notebooks are returned.
+// TestClusterRoleBindingsOptIn checks the off-by-default candidate collection
+// against real SubjectAccessReviews. It relies on the ClusterRoleBinding
+// created by TestNotebookLifecycle, so it must run after it.
+func TestClusterRoleBindingsOptIn(t *testing.T) {
+	ctx := context.Background()
+	resolver := func(include bool) *access.Resolver {
+		return &access.Resolver{
+			Reader:                     k8s,
+			Reviewer:                   access.SubjectAccessReviewer{Client: k8s},
+			Verb:                       "get",
+			GroupsEnabled:              true,
+			IgnoredSubjectPrefixes:     []string{"system:"},
+			IncludeClusterRoleBindings: include,
+		}
+	}
+
+	// Default: only the namespace's RoleBindings contribute candidates.
+	p, err := resolver(false).Resolve(ctx, namespace, "lab")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(p.Users) == 0 {
+		t.Fatalf("expected local candidates, got %+v", p)
+	}
+	for _, g := range p.Groups {
+		if g == "platform-admins" {
+			t.Fatalf("cluster-wide group with --cluster-role-bindings off: %+v", p.Groups)
+		}
+	}
+
+	p, err = resolver(true).Resolve(ctx, namespace, "lab")
+	if err != nil {
+		t.Fatal(err)
+	}
+	found := false
+	for _, g := range p.Groups {
+		if g == "platform-admins" {
+			found = true
+		}
+	}
+	if !found {
+		t.Fatalf("cluster-wide group missing with --cluster-role-bindings on: %+v", p)
+	}
+}
+
 func TestNamespacesAPI(t *testing.T) {
 	ctx := context.Background()
 	const ns = "namespaces-api"

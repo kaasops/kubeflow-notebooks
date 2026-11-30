@@ -48,6 +48,11 @@ routeController:
   # RBAC subjects must carry them; they are stripped before matching JWT claims.
   userPrefix: ""
   groupPrefix: ""
+  # Also take candidate subjects from ClusterRoleBindings. Off: only the
+  # RoleBindings of the notebook namespace are considered, so cluster-wide
+  # groups (cluster-admin, cluster readers, ...) are not allowed into every
+  # notebook through the gateway.
+  clusterRoleBindings: false
   # RBAC subject prefixes that are never turned into gateway principals.
   ignoredSubjectPrefixes:
     - "system:"

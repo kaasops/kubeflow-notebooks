@@ -67,6 +67,12 @@ type Config struct {
 	// SubjectAccessReview to decide whether a subject may open a notebook.
 	AccessVerb string
 
+	// ClusterRoleBindings enables taking candidate subjects also from
+	// ClusterRoleBindings. Off by default, so cluster-wide groups do not end
+	// up in every notebook's allow-list. RoleBindings may always reference
+	// ClusterRoles.
+	ClusterRoleBindings bool
+
 	// NamespacesAPI serves GET /jupyter/api/namespaces for the Jupyter web
 	// app when BindAddress is set. It answers with the namespaces in which the
 	// user of UserHeader may list notebooks.kubeflow.org, cached for TTL.
@@ -134,6 +140,7 @@ func (c *Config) Bind(fs *flag.FlagSet) {
 	fs.StringVar(&c.GroupPrefix, "group-prefix", c.GroupPrefix, "Prefix of RBAC Group subjects that map to JWT groups (API server --oidc-groups-prefix).")
 	fs.Var(stringList{&c.IgnoredSubjectPrefixes}, "ignored-subject-prefixes", "Comma-separated RBAC subject prefixes never exposed as gateway principals.")
 	fs.StringVar(&c.AccessVerb, "access-verb", c.AccessVerb, "Verb on notebooks.kubeflow.org checked with SubjectAccessReview to grant access.")
+	fs.BoolVar(&c.ClusterRoleBindings, "cluster-role-bindings", c.ClusterRoleBindings, "Also take candidate subjects from ClusterRoleBindings (cluster-wide).")
 	fs.StringVar(&c.NamespacesAPIBindAddress, "namespaces-api-bind-address", c.NamespacesAPIBindAddress, "Address serving GET /jupyter/api/namespaces for the Jupyter web app (empty disables it).")
 	fs.StringVar(&c.NamespacesAPIUserHeader, "namespaces-api-user-header", c.NamespacesAPIUserHeader, "Request header carrying the authenticated user (set by the web app's ext_authz+jwt SecurityPolicy).")
 	fs.DurationVar(&c.NamespacesAPICacheTTL, "namespaces-api-cache-ttl", c.NamespacesAPICacheTTL, "How long a user's namespace list answer is cached.")

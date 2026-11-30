@@ -158,6 +158,9 @@
         "groupPrefix": {
           "type": "string"
         },
+        "clusterRoleBindings": {
+          "type": "boolean"
+        },
         "ignoredSubjectPrefixes": {
           "type": "array",
           "items": {

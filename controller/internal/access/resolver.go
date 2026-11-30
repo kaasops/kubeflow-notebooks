@@ -1,8 +1,8 @@
 // Package access decides which identities may open a Notebook.
 //
 // Authorization is delegated to the Kubernetes API server: candidate subjects
-// are collected from RoleBindings in the notebook namespace and from
-// ClusterRoleBindings, and each candidate is checked with a
+// are collected from RoleBindings in the notebook namespace (and, when
+// configured, from ClusterRoleBindings), and each candidate is checked with a
 // SubjectAccessReview for "<verb> notebooks.kubeflow.org/<name>". Only
 // subjects the API server allows end up in the gateway allow-list, so the
 // result always matches what Kubernetes RBAC (or any other configured
@@ -64,6 +64,11 @@ type Resolver struct {
 	GroupPrefix            string
 	GroupsEnabled          bool
 	IgnoredSubjectPrefixes []string
+	// IncludeClusterRoleBindings also collects candidate subjects from
+	// ClusterRoleBindings. Off by default, so cluster-wide groups do not end
+	// up in every notebook's allow-list; RoleBindings may still reference
+	// ClusterRoles.
+	IncludeClusterRoleBindings bool
 }
 
 // Resolve returns the principals allowed to access notebook namespace/name.
@@ -110,8 +115,10 @@ func (r *Resolver) candidates(ctx context.Context, namespace string) (users, gro
 		return nil, nil, fmt.Errorf("list rolebindings in %s: %w", namespace, err)
 	}
 	var crbs rbacv1.ClusterRoleBindingList
-	if err := r.Reader.List(ctx, &crbs); err != nil {
-		return nil, nil, fmt.Errorf("list clusterrolebindings: %w", err)
+	if r.IncludeClusterRoleBindings {
+		if err := r.Reader.List(ctx, &crbs); err != nil {
+			return nil, nil, fmt.Errorf("list clusterrolebindings: %w", err)
+		}
 	}
 
 	userSet, groupSet := map[string]struct{}{}, map[string]struct{}{}

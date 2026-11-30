@@ -33,8 +33,13 @@ last one; a ReferenceGrant with the same name that the controller did not
 create (missing managed-by label) is left untouched (event `ApplyFailed`).
 
 The access list comes from SubjectAccessReviews (see `internal/access`). The
-controller only reads RBAC objects to find candidate subjects. The API server
-makes every allow/deny decision.
+candidate subjects are those of the RoleBindings in the notebook's namespace
+(RoleBindings may reference Roles and ClusterRoles). Only with
+`--cluster-role-bindings` do subjects of ClusterRoleBindings contribute as
+well, which puts cluster-wide groups in every allow-list the API server
+allows. The controller only reads RBAC objects to find candidate subjects. The
+API server makes every allow/deny decision — a cluster-wide binding can still
+grant a local candidate access.
 
 The controller refuses to modify an existing object with the same name that
 is not controlled by the Notebook (event `ApplyFailed`).
@@ -73,7 +78,8 @@ still restricts who reaches it.
 * Changes to owned HTTPRoutes/SecurityPolicies/NetworkPolicies (manual edits
   are reverted)
 * Role/RoleBinding changes → all notebooks in that namespace
-* ClusterRole/ClusterRoleBinding changes → all notebooks
+* ClusterRole/ClusterRoleBinding changes → all notebooks (they can change the
+  SubjectAccessReview verdict of local candidates)
 * Periodic resync (`--resync-period`), for RBAC sources that can't be watched,
   such as webhook authorizers
 
@@ -103,6 +109,7 @@ tests/                envtest integration tests (real kube-apiserver with RBAC)
 | `--user-prefix`, `--group-prefix` | `""` | API-server OIDC prefixes of RBAC subjects |
 | `--ignored-subject-prefixes` | `system:` | Subjects never exposed as principals |
 | `--access-verb` | `get` | Verb on `notebooks.kubeflow.org/<name>` |
+| `--cluster-role-bindings` | `false` | Also take candidate subjects from ClusterRoleBindings |
 | `--remove-request-headers` | `authorization` | Headers stripped before the notebook (the client must not set the header the ext-auth service controls) |
 | `--network-policy`, `--network-policy-peers` | `false`, `""` | Per-notebook NetworkPolicy and its allowed peers (JSON `[]NetworkPolicyPeer`) |
 | `--resync-period` | `10m` | Periodic re-evaluation |
