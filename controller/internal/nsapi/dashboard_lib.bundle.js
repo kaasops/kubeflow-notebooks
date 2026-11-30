@@ -26,18 +26,41 @@
     remember(value);
   }
 
+  // Centered in the web app's title bar, styled after its Material components.
+  var CSS =
+    '.kfnb-ns{position:fixed;top:4px;left:50%;transform:translateX(-50%);z-index:1000;' +
+    'display:flex;align-items:center;gap:12px;padding:2px 2px 2px 14px;background:#fff;' +
+    'border:1px solid rgba(0,0,0,.12);border-radius:20px;box-shadow:0 1px 3px rgba(0,0,0,.12);' +
+    'font:500 14px/20px Roboto,"Helvetica Neue",sans-serif;color:rgba(0,0,0,.6)}' +
+    '.kfnb-ns-select{appearance:none;-webkit-appearance:none;min-width:200px;margin:0;' +
+    'padding:4px 34px 4px 12px;font:400 14px/20px Roboto,"Helvetica Neue",sans-serif;' +
+    'color:rgba(0,0,0,.87);background-color:#fff;border:1px solid rgba(0,0,0,.24);' +
+    'border-radius:16px;cursor:pointer;outline:none;transition:border-color .15s,box-shadow .15s;' +
+    'background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 ' +
+    'width=%2710%27 height=%276%27%3E%3Cpath d=%27M0 0l5 6 5-6z%27 fill=%27%23757575%27/%3E%3C/svg%3E");' +
+    'background-repeat:no-repeat;background-position:right 14px center}' +
+    '.kfnb-ns-select:hover{border-color:rgba(0,0,0,.6)}' +
+    '.kfnb-ns-select:focus{border-color:#1976d2;box-shadow:0 0 0 3px rgba(25,118,210,.2)}' +
+    '.kfnb-ns-message{padding-right:12px;color:rgba(0,0,0,.6)}';
+
   function container() {
+    if (!document.getElementById('kfnb-ns-style')) {
+      var style = document.createElement('style');
+      style.id = 'kfnb-ns-style';
+      style.textContent = CSS;
+      document.head.appendChild(style);
+    }
     var box = document.createElement('div');
-    box.setAttribute('data-kubeflow-notebooks-namespace', '');
-    box.style.cssText = 'position:fixed;top:12px;right:16px;z-index:1000;' +
-      'font:14px Roboto,"Helvetica Neue",sans-serif;background:#fff;padding:6px 10px;' +
-      'border-radius:4px;box-shadow:0 1px 4px rgba(0,0,0,.25);display:flex;gap:8px;align-items:center';
+    box.className = 'kfnb-ns';
     document.body.appendChild(box);
     return box;
   }
 
   function showMessage(text) {
-    container().textContent = text;
+    var message = document.createElement('span');
+    message.className = 'kfnb-ns-message';
+    message.textContent = text;
+    container().appendChild(message);
   }
 
   function render(cdeh, namespaces) {
@@ -50,9 +73,11 @@
 
     var box = container();
     var label = document.createElement('label');
+    label.setAttribute('for', 'kfnb-ns-select');
     label.textContent = 'Namespace';
     var select = document.createElement('select');
-    select.style.cssText = 'font:inherit;padding:2px 4px';
+    select.id = 'kfnb-ns-select';
+    select.className = 'kfnb-ns-select';
     var options = [ALL].concat(namespaces);
     for (var i = 0; i < options.length; i++) {
       var option = document.createElement('option');
@@ -62,8 +87,8 @@
     }
     select.value = initial;
     select.addEventListener('change', function () { apply(cdeh, select.value, namespaces); });
-    label.appendChild(select);
     box.appendChild(label);
+    box.appendChild(select);
 
     apply(cdeh, initial, namespaces);
   }
