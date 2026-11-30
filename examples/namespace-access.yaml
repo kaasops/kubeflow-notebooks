@@ -1,0 +1,65 @@
+# Everything a namespace needs so that a user can list, create, start/stop,
+# inspect and delete notebooks in the Jupyter web app and open them through the
+# gateway. Replace "team-a" and "alice@example.com"; the user name must equal the
+# auth.jwt.userClaim value of the ID token (email by default).
+#
+#   kubectl apply -f examples/namespace-access.yaml
+#
+# The Role lists exactly what the web app checks with SubjectAccessReviews (for
+# the user only, groups are not evaluated by the web app). The chart's
+# ClusterRole kubeflow-notebooks-user grants the same and a bit more (watch,
+# PVC deletion) and can be bound instead of this Role.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: team-a
+---
+# The web app runs notebook pods as "default-editor" (the Kubeflow Profile
+# controller would create it). No permissions: notebook code gets no access to
+# the Kubernetes API unless you bind a role to this ServiceAccount.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: default-editor
+  namespace: team-a
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: notebooks-user
+  namespace: team-a
+rules:
+  # list: namespace picker and notebook table; get: details page and opening a
+  # notebook through the gateway; create/delete; patch: start and stop.
+  - apiGroups: [kubeflow.org]
+    resources: [notebooks]
+    verbs: [get, list, create, delete, patch]
+  # Workspace and data volumes in the "New notebook" form.
+  - apiGroups: [""]
+    resources: [persistentvolumeclaims]
+    verbs: [list, create]
+  # "Configurations" section of the form.
+  - apiGroups: [kubeflow.org]
+    resources: [poddefaults]
+    verbs: [list]
+  # Notebook details: pods, logs and events.
+  - apiGroups: [""]
+    resources: [pods, events]
+    verbs: [list]
+  - apiGroups: [""]
+    resources: [pods/log]
+    verbs: [get]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: notebooks-user-alice
+  namespace: team-a
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: notebooks-user
+subjects:
+  - apiGroup: rbac.authorization.k8s.io
+    kind: User
+    name: alice@example.com

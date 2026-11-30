@@ -84,6 +84,12 @@ kubectl -n team-a create rolebinding alice \
 The RBAC user name must equal the value of `auth.jwt.userClaim` in the ID token
 (after `routeController.userPrefix` is stripped).
 
+[`examples/namespace-access.yaml`](examples/namespace-access.yaml) does the same
+declaratively with a minimal namespaced Role that grants exactly what the web
+app checks: notebooks (`get`, `list`, `create`, `delete`, `patch`), PVCs
+(`list`, `create`), PodDefaults (`list`), pods and events (`list`) and
+`pods/log` (`get`).
+
 ## Known limitations
 
 - The upstream web app authorizes API calls for the **user only**: rights that
