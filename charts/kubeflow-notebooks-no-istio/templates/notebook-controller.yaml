@@ -177,7 +177,7 @@ aggregationRule:
   clusterRoleSelectors:
     - matchLabels:
         rbac.authorization.kubeflow.org/aggregate-to-kubeflow-notebooks-admin: "true"
-rules: []
+# No "rules": the aggregation controller owns them.
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole

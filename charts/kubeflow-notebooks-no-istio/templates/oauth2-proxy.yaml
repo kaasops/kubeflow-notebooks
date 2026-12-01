@@ -193,5 +193,8 @@ spec:
             type: PathPrefix
             value: /oauth2
       backendRefs:
-        - name: {{ $name }}
+        - group: ""
+          kind: Service
+          name: {{ $name }}
           port: 4180
+          weight: 1

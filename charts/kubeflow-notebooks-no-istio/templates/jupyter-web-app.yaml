@@ -260,8 +260,11 @@ spec:
             type: Exact
             value: {{ printf "%s/api/namespaces" (trimSuffix "/" $jwa.prefix) }}
       backendRefs:
-        - name: {{ include "kni.componentName" (dict "root" $ "component" "notebook-route-controller") }}
+        - group: ""
+          kind: Service
+          name: {{ include "kni.componentName" (dict "root" $ "component" "notebook-route-controller") }}
           port: 8082
+          weight: 1
     {{- end }}
     - matches:
         - path:
@@ -280,8 +283,11 @@ spec:
               - name: x-forwarded-prefix
                 value: {{ $jwa.prefix | quote }}
       backendRefs:
-        - name: {{ $name }}
+        - group: ""
+          kind: Service
+          name: {{ $name }}
           port: 80
+          weight: 1
     {{- if $jwa.redirectRoot }}
     - matches:
         - path:

@@ -111,6 +111,13 @@ non-functional. Values that the JSON schema cannot express are checked here.
 {{- end }}
 
 {{/*
+API server defaults (group, kind, weight, failOpen, cacheDuration) are spelled
+out in the Gateway API / Envoy Gateway objects of the chart: these lists are
+atomic, so Argo CD's server-side apply diff would otherwise report them as
+drift.
+*/}}
+
+{{/*
 Ext_authz backend: oauth2-proxy answers the Envoy ext_authz check. Without a
 session it redirects the user to the IdP (the 302 reaches the client); after
 login it returns the ID token in the Authorization header, which
@@ -120,11 +127,14 @@ Rendered once as JSON and used by the per-route SecurityPolicies.
 {{- define "kni.extAuth" -}}
 {{- $http := dict
     "backendRefs" (list (dict
+      "group" ""
+      "kind" "Service"
       "name" (include "kni.componentName" (dict "root" . "component" "oauth2-proxy"))
       "namespace" .Release.Namespace
-      "port" 4180))
+      "port" 4180
+      "weight" 1))
     "headersToBackend" (list "authorization") }}
-{{- dict "http" $http "headersToExtAuth" .Values.oauth2Proxy.headersToExtAuth | toJson }}
+{{- dict "http" $http "headersToExtAuth" .Values.oauth2Proxy.headersToExtAuth "failOpen" false | toJson }}
 {{- end }}
 
 {{/*
@@ -139,7 +149,7 @@ notebook-route-controller, which repeats it in every per-notebook policy.
     "name" $j.providerName
     "issuer" $o.issuer
     "audiences" (default (list $o.clientID) $j.audiences)
-    "remoteJWKS" (dict "uri" $o.jwksURI)
+    "remoteJWKS" (dict "uri" $o.jwksURI "cacheDuration" "300s")
     "claimToHeaders" (list (dict "header" .Values.auth.userIdHeader "claim" $j.userClaim))
   | toJson }}
 {{- end }}
