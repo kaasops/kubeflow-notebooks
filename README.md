@@ -56,7 +56,7 @@ kubectl -n kubeflow create secret generic kubeflow-notebooks-oidc \
   --from-literal=client-secret='<secret>'
 
 helm upgrade --install kubeflow-notebooks \
-  oci://ghcr.io/kaasops/charts/kubeflow-notebooks-no-istio --version 0.2.7 \
+  oci://ghcr.io/kaasops/charts/kubeflow-notebooks-no-istio --version 0.2.8 \
   -n kubeflow -f my-values.yaml
 ```
 

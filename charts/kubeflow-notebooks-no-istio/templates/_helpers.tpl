@@ -114,7 +114,8 @@ non-functional. Values that the JSON schema cannot express are checked here.
 API server defaults (group, kind, weight, failOpen, cacheDuration) are spelled
 out in the Gateway API / Envoy Gateway objects of the chart: these lists are
 atomic, so Argo CD's server-side apply diff would otherwise report them as
-drift.
+drift. Except the ext_authz backendRef weight: older Envoy Gateway (1.6) has no such
+field and rejects it in the diff; on newer versions ignore it in Argo CD.
 */}}
 
 {{/*
@@ -131,8 +132,7 @@ Rendered once as JSON and used by the per-route SecurityPolicies.
       "kind" "Service"
       "name" (include "kni.componentName" (dict "root" . "component" "oauth2-proxy"))
       "namespace" .Release.Namespace
-      "port" 4180
-      "weight" 1))
+      "port" 4180))
     "headersToBackend" (list "authorization") }}
 {{- dict "http" $http "headersToExtAuth" .Values.oauth2Proxy.headersToExtAuth "failOpen" false | toJson }}
 {{- end }}
